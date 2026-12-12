@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jobsift: messy job posts in, one clean record out</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2212%22 fill=%22%2322d3ee%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="backdrop"></div>
+<main class="wrap">
+  <header class="hero">
+    <div class="eyebrow mono">python · fastapi · sqlite queue · asyncio workers · evidence checks · entity resolution · evals</div>
+    <h1>Messy job posts in, <span class="grad">one clean record out</span></h1>
+    <p class="lede">Posts come from four sites in four formats. A queue feeds workers that clean each post, pull out the fields, check them against the source text, and merge the same job found on different sites into one record. Everything below is the real system running, not a recording.</p>
+    <div class="row cta"><button class="btn primary big" id="demo">▶ Play demo</button><span class="dim small">About 20 seconds, bundled sample posts, no API key: feeds posts, fails some, kills a worker and recovers</span></div>
+  </header>
+
+  <section class="card controls">
+    <div class="ctl">
+      <div class="label">1. Get posts</div>
+      <div class="row" id="sources"></div>
+      <div class="row">
+        <button class="btn" id="fetch">Fetch live posts</button>
+        <button class="btn" id="samples">Load sample posts</button>
+        <button class="btn" id="fixtures">Load 14 test posts</button>
+        <button class="btn ghost" id="reset">Reset</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <div class="label">2. Extractor</div>
+      <div class="seg" id="extractor"></div>
+      <div class="hint" id="exhint"></div>
+    </div>
+    <div class="ctl">
+      <div class="label">3. Break it</div>
+      <label class="slider">Workers <b id="wv">4</b><input type="range" id="workers" min="1" max="8" value="4"></label>
+      <label class="slider">Extract failure rate <b id="cv">0%</b><input type="range" id="chaos" min="0" max="60" value="0"></label>
+      <label class="slider" title="pause between stages so you can follow the dots; not counted in the timings">Slow motion <b id="pv">0.35s</b><input type="range" id="pace" min="0" max="150" value="35" step="5"></label>
+    </div>
+  </section>
+
+  <section class="card pipe-card">
+    <div class="card-head"><h2>Pipeline</h2><span class="dim small">each dot is one post, coloured by the site it came from</span><div class="legend row" id="legend"></div></div>
+    <div class="caption" id="caption" role="status"></div>
+    <div class="pipe" id="pipe"></div>
+    <div class="side-lanes">
+      <div class="lane retry" data-stage="retry"><b>Retry</b><span>waits 2s, then 4s, and tries again</span><em class="n">0</em></div>
+      <div class="lane dead" data-stage="dead"><b>Dead letter</b><span>3 failed tries, kept for a human</span><em class="n">0</em><button class="btn tiny" id="redrive">Retry all</button></div>
+      <div class="lane dup" data-stage="dup"><b>Exact copy</b><span>same text seen before, skipped early</span><em class="n">0</em></div>
+    </div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <div class="card-head"><h2>Workers</h2><span class="dim small">kill one mid-post: its lease runs out and another worker takes the post over</span></div>
+      <div id="workersList"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Event log</h2><span class="dim small">streamed from the server (SSE)</span></div>
+      <div class="log mono" id="log"></div>
+    </div>
+  </section>
+
+  <section class="stats" id="stats"></section>
+
+  <section class="card">
+    <div class="card-head"><h2>Records</h2><span class="dim small">one card per real job; click to see how it was built</span></div>
+    <div class="records" id="records"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Evals</h2><span class="dim small">14 hand-labelled posts with traps: Go vs "go to", German salary format, monthly pay, a prompt injection, same company different level</span></div>
+    <div class="row" id="evalBtns"></div>
+    <div id="evalOut"></div>
+  </section>
+
+  <footer class="dim small">Live posts from the public Greenhouse, Lever, Remote OK and Hacker News APIs, cached for an hour. Source code: <a href="https://github.com/korayfeyzula/jobsift">github.com/korayfeyzula/jobsift</a></footer>
+</main>
+
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head"><h3 id="dTitle"></h3><button class="btn ghost" id="dClose" aria-label="Close">✕</button></div>
+  <div id="dBody"></div>
+</aside>
+<div class="toast" id="toast"></div>
+<script src="flow.js"></script>
+<script src="pipeline.js"></script>
+<script src="records.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
