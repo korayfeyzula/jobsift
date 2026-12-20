@@ -1,0 +1,138 @@
+[
+ {
+  "id": "s-gh-1",
+  "source": "greenhouse",
+  "url": "",
+  "company_hint": "Lumen Forge",
+  "title_hint": "Senior Backend Engineer",
+  "text": "Senior Backend Engineer\nLocation: Remote (Europe)\n\n<p>Lumen Forge runs billing for small studios. Python, FastAPI and PostgreSQL on AWS. €75,000 - €95,000 per year.</p>"
+ },
+ {
+  "id": "s-hn-1",
+  "source": "hn",
+  "url": "",
+  "company_hint": "",
+  "title_hint": "",
+  "text": "Lumen Forge (YC S24) | Sr. Back-end Engineer | REMOTE (Europe) | €75k-€95k<p>Python/FastAPI on Postgres. We ship every day."
+ },
+ {
+  "id": "s-gh-2",
+  "source": "greenhouse",
+  "url": "",
+  "company_hint": "Tidewater Robotics",
+  "title_hint": "Platform Engineer",
+  "text": "Platform Engineer\nLocation: Remote - US\n\n<p>Kubernetes, Terraform and Go on GCP. $150,000 - $180,000 per year.</p>"
+ },
+ {
+  "id": "s-rok-1",
+  "source": "remoteok",
+  "url": "",
+  "company_hint": "Lumen Forge Inc.",
+  "title_hint": "Senior Backend Developer",
+  "text": "Senior Backend Developer\nLocation: Europe\n\n<p>Lumen Forge Inc. is hiring. Python, Docker. €75,000 – €95,000 a year.</p>"
+ },
+ {
+  "id": "s-hn-2",
+  "source": "hn",
+  "url": "",
+  "company_hint": "",
+  "title_hint": "",
+  "text": "Saffron Labs | https://saffron.example | Berlin | Founding AI Engineer | ONSITE | €90k-€120k<p>LLM and RAG pipelines in Python and TypeScript."
+ },
+ {
+  "id": "s-lv-1",
+  "source": "lever",
+  "url": "",
+  "company_hint": "Harborlight Health",
+  "title_hint": "Full Stack Engineer",
+  "text": "Full Stack Engineer\nLocation: Remote, Canada\n\n<p>React, TypeScript, Node.js and PostgreSQL. CA$120,000 - CA$150,000 per year.</p>"
+ },
+ {
+  "id": "s-rok-2",
+  "source": "remoteok",
+  "url": "",
+  "company_hint": "Pixel Orchard",
+  "title_hint": "Frontend Developer",
+  "text": "Frontend Developer\nLocation: Worldwide\nTags: vue, typescript\n\nWork from anywhere. $60,000 - $80,000 per year."
+ },
+ {
+  "id": "s-hn-3",
+  "source": "hn",
+  "url": "",
+  "company_hint": "",
+  "title_hint": "",
+  "text": "Quanta Bakery | Data Engineer | REMOTE (US) | $140k-$165k<p>Kafka, Python and Elasticsearch."
+ },
+ {
+  "id": "s-lv-2",
+  "source": "lever",
+  "url": "",
+  "company_hint": "Orbit Ledger",
+  "title_hint": "Senior Rust Engineer",
+  "text": "Senior Rust Engineer\nLocation: Remote (Worldwide)\n\n<p>Rust and Kafka for a payments ledger. $170,000 - $200,000 per year.</p>"
+ },
+ {
+  "id": "s-hn-4",
+  "source": "hn",
+  "url": "",
+  "company_hint": "",
+  "title_hint": "",
+  "text": "Northpine | Staff Software Engineer | Hybrid, London (UK) | £110k-£130k<p>Ruby on Rails, React, AWS."
+ },
+ {
+  "id": "s-gh-3",
+  "source": "greenhouse",
+  "url": "",
+  "company_hint": "Lumen Forge",
+  "title_hint": "Staff Backend Engineer",
+  "text": "Staff Backend Engineer\nLocation: Remote (Europe)\n\n<p>Own our Python platform. €110,000 - €130,000 per year.</p>"
+ },
+ {
+  "id": "s-hn-5",
+  "source": "hn",
+  "url": "",
+  "company_hint": "",
+  "title_hint": "",
+  "text": "Quanta Bakery | Data Engineer | REMOTE (US) | $140k-$165k<p>Kafka, Python and Elasticsearch."
+ },
+ {
+  "id": "s-gh-4",
+  "source": "greenhouse",
+  "url": "",
+  "company_hint": "Saffron Labs",
+  "title_hint": "Founding AI Engineer",
+  "text": "Founding AI Engineer\nLocation: Berlin, on-site\n\n<p>LLM and RAG pipelines. Python, TypeScript. €90,000 - €120,000 per year.</p>"
+ },
+ {
+  "id": "s-rok-3",
+  "source": "remoteok",
+  "url": "",
+  "company_hint": "Harborlight Health",
+  "title_hint": "Fullstack Developer",
+  "text": "Full-Stack Engineer\nLocation: Canada\nTags: react, node\n\nHarborlight Health needs a full stack developer. CA$120,000 – CA$150,000 a year."
+ },
+ {
+  "id": "s-hn-6",
+  "source": "hn",
+  "url": "",
+  "company_hint": "",
+  "title_hint": "",
+  "text": "Copperleaf | Junior Developer | Remote (LATAM) | $35k-$45k<p>Django and MongoDB. Mentoring included."
+ },
+ {
+  "id": "s-hn-7",
+  "source": "hn",
+  "url": "",
+  "company_hint": "",
+  "title_hint": "",
+  "text": "Tidewater Robotics | Platform Engineer | REMOTE (US) | $150k-$180k<p>Golang, k8s, Terraform."
+ },
+ {
+  "id": "s-lv-3",
+  "source": "lever",
+  "url": "",
+  "company_hint": "Mosslight",
+  "title_hint": "Lead Product Engineer",
+  "text": "Lead Product Engineer\nLocation: Remote - EMEA\n\n<p>Next.js, TypeScript and Docker. Competitive salary.</p>"
+ }
+]
