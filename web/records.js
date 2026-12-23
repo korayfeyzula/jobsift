@@ -4,7 +4,7 @@ const HL = { salary: "rgba(52,211,153,.28)", remote: "rgba(34,211,238,.28)", sta
 function money(r) {
   if (r.salary_min == null) return "";
   const f = (n) => (n >= 1000 ? `${Math.round(n / 1000)}k` : n);
-  const sym = { USD: "$", EUR: "€", GBP: "£" }[r.currency] || (r.currency || "") + " ";
+  const sym = { USD: "$", EUR: "€", GBP: "£" }[r.currency] || esc(r.currency) + " ";
   const range = r.salary_max && r.salary_max !== r.salary_min ? `${sym}${f(r.salary_min)}–${f(r.salary_max)}` : `${sym}${f(r.salary_min)}`;
   return `${range}/${{ year: "yr", month: "mo", hour: "h" }[r.period] || "?"}`;
 }
@@ -28,7 +28,7 @@ function card(c) {
   return `<h4>${esc(r.title) || '<span class="dim">title not stated</span>'}</h4><div class="co">${esc(r.company) || "company not stated"}</div><div class="meta">
     <span class="tag ${merged ? "merged" : ""}"><span class="dotsrow">${c.members.map((m) => srcDot(m.source)).join("")}</span>${merged ? `${c.members.length} posts merged` : esc(c.members[0].source)}</span>
     ${money(r) ? `<span class="tag sal">${money(r)}</span>` : ""}
-    ${r.remote !== "unknown" ? `<span class="tag">${r.remote}${r.regions.length ? ": " + r.regions.join(", ") : ""}</span>` : ""}
+    ${r.remote !== "unknown" ? `<span class="tag">${r.remote}${r.regions.length ? ": " + esc(r.regions.join(", ")) : ""}</span>` : ""}
     ${r.seniority !== "unknown" ? `<span class="tag">${r.seniority}</span>` : ""}
     ${r.stack.slice(0, 6).map((s) => `<span class="tag">${esc(s)}</span>`).join("")}</div>`;
 }
@@ -101,7 +101,7 @@ const Records = {
     const u = res.usage || {};
     $("#postView").innerHTML = `
       <h5>Raw post <span class="dim">(highlighted = the exact quote the extractor gave as evidence)</span></h5>
-      <div class="row small">${Object.keys(job.evidence || {}).map((f) => `<span class="chip" style="background:${HL[f] || HL.title}">${f}</span>`).join("")}</div>
+      <div class="row small">${Object.keys(job.evidence || {}).map((f) => `<span class="chip" style="background:${HL[f] || HL.title}">${esc(f)}</span>`).join("")}</div>
       <div class="raw">${raw}</div>
       ${d.task?.error ? `<p class="bad small">Last error: ${esc(d.task.error)} (tries: ${d.task.attempts})</p>` : ""}
       ${res.dup_of ? `<p class="small">Exact copy of <b>${esc(res.dup_of)}</b>, skipped before extraction.</p>` : ""}

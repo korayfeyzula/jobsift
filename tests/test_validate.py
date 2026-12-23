@@ -12,7 +12,8 @@ def test_invented_evidence_drops_the_field():
 
 
 def test_implausible_salary_is_dropped():
-    j = Job(title="x", company="Acme", salary_min=900000, salary_max=900000, currency="USD", period="month")
+    j = Job(title="x", company="Acme", salary_min=900000, salary_max=900000, currency="USD", period="month",
+            evidence={"salary": "900000"})
     check(j, POST)
     assert j.salary_min is None
 

@@ -35,7 +35,7 @@ TOOL = {
             "stack": {"type": "array", "items": {"enum": STACK}},
             "evidence": {
                 "type": "object",
-                "description": "field name -> exact quote from the post",
+                "description": "field name -> exact quote from the post; quote the pay text under the key 'salary'",
                 "additionalProperties": {"type": "string"},
             },
         },
