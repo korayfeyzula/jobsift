@@ -23,10 +23,10 @@ def norm_company(name: str) -> str:
 
 
 def title_tokens(title: str) -> set[str]:
-    s = re.sub(r"\(.*?\)|\[.*?\]", " ", title.lower())
+    s = re.sub(r"\(.*?\)|\[.*?\]", " ", title.lower().split("|")[0])
     for rx, rep in TITLE_SWAPS:
         s = re.sub(rx, rep, s)
-    return {t for t in re.findall(r"[a-z0-9+#.]+", s) if t not in NOISE}
+    return {t for w in re.findall(r"[a-z0-9+#.]+", s) if (t := w.rstrip(".")) and t not in NOISE}
 
 
 def _level(tokens: set[str]) -> str:
@@ -45,6 +45,8 @@ def score(a: Job, b: Job) -> dict:
         lo, hi = max(a.salary_min, b.salary_min), min(a.salary_max or a.salary_min, b.salary_max or b.salary_min)
         sal = 1.0 if lo <= hi * 1.1 else 0.0
     s = round(0.7 * jac + 0.15 * region + 0.15 * sal, 3)
+    if ta != tb:
+        return {"score": round(0.7 * jac, 3), "why": f"titles differ in {', '.join(sorted(ta ^ tb))}"}
     return {"score": s, "why": f"title overlap {jac:.2f}, region {'match' if region else 'differs'}, salary {'fits' if sal else 'differs'}"}
 
 
@@ -86,7 +88,13 @@ def golden(members: list[tuple[str, str, Job]]) -> tuple[Job, dict[str, str]]:
     """Pick each field from the most trusted source that has it. Return the record and where each field came from."""
     ranked = sorted(members, key=lambda m: SOURCE_RANK.get(m[1], 3))
     rec, prov = Job(), {}
-    for f in FIELDS:
+    pay = ("salary_min", "salary_max", "currency", "period")
+    paid = next(((pid, job) for pid, _, job in ranked if job.salary_min is not None), None)
+    if paid:
+        for f in pay:
+            setattr(rec, f, getattr(paid[1], f))
+            prov[f] = paid[0]
+    for f in (f for f in FIELDS if f not in pay):
         for pid, _, job in ranked:
             v = getattr(job, f)
             if v not in (None, "", [], "unknown"):
