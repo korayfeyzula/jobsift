@@ -3,6 +3,7 @@ import os
 import sqlite3
 import threading
 import time
+from contextlib import contextmanager
 
 from .clean import content_hash, to_text
 from .models import Job, RawPost
@@ -36,6 +37,17 @@ def version() -> int:
     return _conn.total_changes
 
 
+@contextmanager
+def _transaction():
+    _conn.execute("BEGIN IMMEDIATE")
+    try:
+        yield
+    except BaseException:
+        _conn.execute("ROLLBACK")
+        raise
+    _conn.execute("COMMIT")
+
+
 def _make_room() -> bool:
     n = _conn.execute("SELECT COUNT(*) FROM posts").fetchone()[0]
     if n < MAX_POSTS:
@@ -54,9 +66,10 @@ def add_post(p: RawPost) -> bool:
     with _lock:
         if _conn.execute("SELECT 1 FROM posts WHERE id=?", (p.id,)).fetchone() or not _make_room():
             return False
-        _conn.execute("INSERT INTO posts VALUES (?,?,?,?,?,?,?,?)",
-                      (p.id, p.source, p.url, p.company_hint, p.title_hint, text, h, time.time()))
-        _conn.execute("INSERT INTO tasks (post_id, status, updated) VALUES (?, 'queued', ?)", (p.id, time.time()))
+        with _transaction():
+            _conn.execute("INSERT INTO posts VALUES (?,?,?,?,?,?,?,?)",
+                          (p.id, p.source, p.url, p.company_hint, p.title_hint, text, h, time.time()))
+            _conn.execute("INSERT INTO tasks (post_id, status, updated) VALUES (?, 'queued', ?)", (p.id, time.time()))
         return True
 
 
@@ -73,24 +86,34 @@ def renew(post_id: str, worker: str, lease_s: float) -> None:
 
 
 def claim(worker: str, lease_s: float) -> dict | None:
-    """Take the next ready task, or one whose worker died (lease ran out). Atomic under the lock."""
+    """Take the next ready task, or one whose worker died (lease ran out). A takeover counts as a try."""
     now = time.time()
-    with _lock:
+    with _lock, _transaction():
         r = _conn.execute("""SELECT post_id, attempts, status, worker FROM tasks
             WHERE (status IN ('queued','retry') AND next_run_at <= ?) OR (status='running' AND lease_until < ?)
             ORDER BY next_run_at, rowid LIMIT 1""", (now, now)).fetchone()
         if r is None:
             return None
-        _conn.execute("UPDATE tasks SET status='running', worker=?, lease_until=?, updated=? WHERE post_id=?",
-                      (worker, now + lease_s, now, r["post_id"]))
-        return {"post_id": r["post_id"], "attempts": r["attempts"],
-                "recovered_from": r["worker"] if r["status"] == "running" else None}
+        recovered = r["status"] == "running"
+        attempts = r["attempts"] + recovered
+        _conn.execute("UPDATE tasks SET status='running', worker=?, lease_until=?, attempts=?, updated=? WHERE post_id=?",
+                      (worker, now + lease_s, attempts, now, r["post_id"]))
+        return {"post_id": r["post_id"], "attempts": attempts, "recovered_from": r["worker"] if recovered else None}
 
 
 def set_task(post_id: str, **kv) -> None:
     kv["updated"] = time.time()
     cols = ", ".join(f"{k}=?" for k in kv)
     q(f"UPDATE tasks SET {cols} WHERE post_id=?", (*kv.values(), post_id))
+
+
+def finish(post_id: str, worker: str, **kv) -> bool:
+    """Write the outcome only if this worker still owns the task."""
+    kv = {**kv, "worker": None, "updated": time.time()}
+    cols = ", ".join(f"{k}=?" for k in kv)
+    with _lock:
+        return _conn.execute(f"UPDATE tasks SET {cols} WHERE post_id=? AND worker=? AND status='running'",
+                             (*kv.values(), post_id, worker)).rowcount == 1
 
 
 def get_post(post_id: str) -> RawPost | None:

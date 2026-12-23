@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from app import db, demo, evals, guard, sources
 from app.main import app
+from app.models import RawPost
 from app.workers import settings
 
 
@@ -74,3 +75,10 @@ def test_public_mode_offers_only_rules(client, monkeypatch):
 def test_samples_hold_no_contact_details():
     text = " ".join(p.text for p in demo.samples())
     assert "@" not in text and db.MAX_POSTS > len(demo.samples())
+
+
+def test_a_post_that_keeps_losing_its_worker_is_dead_lettered(client):
+    db.add_post(RawPost(id="poison", source="hn", text="Acme | Engineer"))
+    db.q("UPDATE tasks SET status='running', worker='gone', lease_until=0, attempts=2 WHERE post_id='poison'")
+    s = drain(client)
+    assert s["counts"] == {"dead": 1} and "worker died" in s["dead"][0]["error"]

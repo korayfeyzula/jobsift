@@ -84,4 +84,5 @@ async def _script() -> None:
 
 def play() -> None:
     global _task
-    _task = asyncio.create_task(_script())
+    if not running():
+        _task = asyncio.create_task(_script())

@@ -72,21 +72,21 @@ async def process(task: dict, worker: str) -> None:
     original = db.original_of(pid)
     if original:
         db.save_result(pid, None, [], {}, timings, settings.extractor, dup_of=original)
-        db.set_task(pid, status="done", worker=None)
-        stage("done", exact_dup_of=original)
+        if db.finish(pid, worker, status="done", error=None):
+            stage("done", exact_dup_of=original)
         return
     try:
         job, usage = await timed("extract", run_extractor(post))
     except ExtractError as e:
         attempts = task["attempts"] + 1
         if attempts >= MAX_ATTEMPTS:
-            db.set_task(pid, status="dead", attempts=attempts, error=str(e), worker=None)
-            stage("dead", error=str(e), attempts=attempts)
+            if db.finish(pid, worker, status="dead", attempts=attempts, error=str(e)):
+                stage("dead", error=str(e), attempts=attempts)
         else:
             delay = 2 ** attempts
-            stats["retries"] += 1
-            db.set_task(pid, status="retry", attempts=attempts, error=str(e), worker=None, next_run_at=time.time() + delay)
-            stage("retry", error=str(e), attempts=attempts, delay=delay)
+            if db.finish(pid, worker, status="retry", attempts=attempts, error=str(e), next_run_at=time.time() + delay):
+                stats["retries"] += 1
+                stage("retry", error=str(e), attempts=attempts, delay=delay)
         return
     checks = await timed("validate", lambda: validate.check(job, post))
     company = resolve.norm_company(job.company)
@@ -95,7 +95,8 @@ async def process(task: dict, worker: str) -> None:
     pairs = await timed("resolve", lambda: [{"with": o[0], "source": o[1], **resolve.score(job, o[2])} for o in others])
     db.save_result(pid, job, checks, usage, timings, settings.extractor)
     await timed("store", lambda: None)
-    db.set_task(pid, status="done", worker=None, error=None)
+    if not db.finish(pid, worker, status="done", error=None):
+        return
     stage("done", company=job.company, job_title=job.title, usd=usage.get("usd", 0),
           matches=[p for p in pairs if p["score"] >= resolve.THRESHOLD])
 
@@ -136,13 +137,20 @@ class Pool:
             if task["recovered_from"]:
                 stats["recovered"] += 1
                 bus.publish("recovered", post=task["post_id"], worker=name, dead_worker=task["recovered_from"])
+            if task["attempts"] >= MAX_ATTEMPTS:
+                error = f"gave up after {task['attempts']} tries, the last worker died holding it"
+                db.finish(task["post_id"], name, status="dead", error=error)
+                bus.publish("stage", post=task["post_id"], worker=name, stage="dead", error=error,
+                            attempts=task["attempts"])
+                self.holding.pop(name, None)
+                continue
             beat = asyncio.create_task(heartbeat(task["post_id"], name))
             try:
                 await process(task, name)
             except asyncio.CancelledError:
                 raise
             except Exception as e:  # a bug in one post must not kill the worker
-                db.set_task(task["post_id"], status="dead", error=f"{type(e).__name__}: {e}", worker=None)
+                db.finish(task["post_id"], name, status="dead", error=f"{type(e).__name__}: {e}")
                 bus.publish("stage", post=task["post_id"], worker=name, stage="dead", error=str(e)[:200])
             finally:
                 beat.cancel()

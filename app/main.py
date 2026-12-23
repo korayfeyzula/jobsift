@@ -44,8 +44,13 @@ class SettingsIn(BaseModel):
     pace: float | None = None
 
 
+def _cancel_fetches() -> None:
+    for t in _background:
+        t.cancel()
+
+
 def guarded(action: str, during_demo: bool = False):
-    def check() -> None:
+    async def check() -> None:
         if demo.running() and not during_demo:
             raise HTTPException(409, "the demo is playing, try again when it ends")
         limit(action)
@@ -90,6 +95,7 @@ async def samples():
 
 @app.post("/api/demo", dependencies=guarded("demo"))
 async def play_demo():
+    _cancel_fetches()
     demo.play()
     return {"ok": True}
 
@@ -124,6 +130,7 @@ async def kill(worker: str):
 
 @app.post("/api/reset", dependencies=guarded("reset"))
 async def reset():
+    _cancel_fetches()
     demo.wipe()
     return {"ok": True}
 
