@@ -2,7 +2,7 @@ import hashlib
 import html
 import re
 
-TAG = re.compile(r"<[^>]+>")
+TAG = re.compile(r"</?[a-zA-Z!][^>]*>")
 BLOCK = re.compile(r"</?(p|div|li|ul|ol|br|h[1-6]|tr)[^>]*>", re.I)
 SPACES = re.compile(r"[ \t\u00a0]+")
 LINES = re.compile(r"\n\s*\n+")
@@ -18,5 +18,5 @@ def to_text(raw: str) -> str:
 
 
 def content_hash(text: str) -> str:
-    norm = re.sub(r"\W+", " ", text.lower()).strip()
+    norm = re.sub(r"[^\w+#]+", " ", text.lower()).strip()
     return hashlib.sha256(norm.encode()).hexdigest()[:16]

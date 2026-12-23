@@ -59,11 +59,20 @@ async def lever(limit: int) -> list[RawPost]:
     return out
 
 
+def _fix_encoding(s: str) -> str:
+    """Remote OK often sends UTF-8 that was decoded as Latin-1."""
+    try:
+        return s.encode("latin-1").decode("utf-8")
+    except UnicodeError:
+        return s
+
+
 async def remoteok(limit: int) -> list[RawPost]:
     data = await _get("https://remoteok.com/api")
     jobs = [j for j in data[1:] if ENG.search(j.get("position", ""))][:limit]
     out = []
     for j in jobs:
+        j = {k: _fix_encoding(v) if isinstance(v, str) else v for k, v in j.items()}
         sal = f"\nSalary: ${j['salary_min']:,} - ${j['salary_max']:,} per year" if j.get("salary_min") else ""
         out.append(RawPost(id=f"rok-{j['id']}", source="remoteok", url=j.get("url", ""), company_hint=j.get("company", ""),
                            title_hint=j.get("position", ""),

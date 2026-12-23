@@ -10,6 +10,7 @@ SALARY = re.compile(
 )
 CODES = {"$": "USD", "€": "EUR", "£": "GBP", "USD": "USD", "EUR": "EUR", "GBP": "GBP", "CAD": "CAD", "AUD": "AUD",
          "CA$": "CAD", "C$": "CAD", "AU$": "AUD", "A$": "AUD"}
+OTHER_CUR = r"(?:MXN|COP|ARS|CLP|BRL|SGD|HKD|NZD|INR)"
 NOT_PAY = r"\b(bonus|stipend|budget|allowance|prize|funding|raised|round|seed|arr|revenue|valuation|credits?)\b"
 PERIODS = [
     ("hour", r"/\s?h(?:(?:ou)?r)?\b|per hour|hourly|an hour"),
@@ -74,7 +75,7 @@ def salary(text: str) -> dict:
         if hi < 10:
             continue
         before, after = text[max(0, m.start() - 24): m.start()], text[m.end(): m.end() + 24]
-        if re.search(r"(?:\b(?:R|HK|S|NZ)|US\s?R)$", before) and cur == "$":
+        if cur == "$" and (re.search(rf"(?:\b(?:R|HK|S|NZ|MX)|US\s?R|\b{OTHER_CUR}\s?)$", before) or re.match(rf"\s*{OTHER_CUR}\b", after)):
             continue
         suffix = re.match(r"\s*(CAD|AUD)\b", after)
         if suffix and CODES[cur] == "USD":
