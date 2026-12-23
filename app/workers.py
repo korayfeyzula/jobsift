@@ -71,7 +71,7 @@ async def process(task: dict, worker: str) -> None:
     db.q("UPDATE posts SET text=? WHERE id=?", (post.text, pid))
     original = db.original_of(pid)
     if original:
-        db.save_result(pid, None, [], {}, timings, settings.extractor, dup_of=original)
+        db.save_result(pid, None, [], {}, timings, settings.extractor, worker, dup_of=original)
         if db.finish(pid, worker, status="done", error=None):
             stage("done", exact_dup_of=original)
         return
@@ -93,7 +93,7 @@ async def process(task: dict, worker: str) -> None:
     others = [(r["post_id"], r["source"], other) for r in db.results() if r["job"] and company and r["post_id"] != pid
               and resolve.norm_company((other := Job.model_validate_json(r["job"])).company) == company]
     pairs = await timed("resolve", lambda: [{"with": o[0], "source": o[1], **resolve.score(job, o[2])} for o in others])
-    db.save_result(pid, job, checks, usage, timings, settings.extractor)
+    db.save_result(pid, job, checks, usage, timings, settings.extractor, worker)
     await timed("store", lambda: None)
     if not db.finish(pid, worker, status="done", error=None):
         return

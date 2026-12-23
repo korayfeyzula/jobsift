@@ -60,5 +60,5 @@ def test_database_stays_bounded(monkeypatch):
 
 
 def test_result_for_a_reset_post_is_not_stored():
-    db.save_result("gone", None, [], {}, {}, "rules")
+    db.save_result("gone", None, [], {}, {}, "rules", "w1")
     assert db.q("SELECT * FROM results") == []

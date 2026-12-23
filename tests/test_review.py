@@ -77,10 +77,14 @@ def test_stale_worker_cannot_overwrite_the_new_owner():
     db.claim("w1", lease_s=0.05)
     time.sleep(0.1)
     assert db.claim("w2", lease_s=5)["attempts"] == 1
+    db.save_result("x", None, [], {}, {}, "stale", "w1")
+    assert not db.results()
+    db.save_result("x", None, [], {}, {}, "rules", "w2")
     assert not db.finish("x", "w1", status="retry")
     assert db.finish("x", "w2", status="done")
     assert not db.finish("x", "w1", status="dead")
     assert db.q("SELECT status FROM tasks")[0]["status"] == "done"
+    assert [r["extractor"] for r in db.results()] == ["rules"]
 
 
 def test_a_second_demo_start_is_ignored(monkeypatch):

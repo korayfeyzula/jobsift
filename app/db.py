@@ -126,10 +126,11 @@ def get_post(post_id: str) -> RawPost | None:
 
 
 def save_result(post_id: str, job: Job | None, checks: list, usage: dict, timings: dict, extractor: str,
-                dup_of: str | None = None) -> None:
-    q("INSERT OR REPLACE INTO results SELECT ?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM posts WHERE id=?)",
+                worker: str, dup_of: str | None = None) -> None:
+    q("INSERT OR REPLACE INTO results SELECT ?,?,?,?,?,?,? WHERE EXISTS "
+      "(SELECT 1 FROM tasks WHERE post_id=? AND worker=? AND status='running')",
       (post_id, job.model_dump_json() if job else None, json.dumps(checks), json.dumps(usage), json.dumps(timings),
-       extractor, dup_of, post_id))
+       extractor, dup_of, post_id, worker))
 
 
 def results() -> list[sqlite3.Row]:
